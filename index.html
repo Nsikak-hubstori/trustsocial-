@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrustSocial - Prove You Are Real</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:#FBF8F1;color:#111;overflow-x:hidden}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#FBF8F1;border-bottom:1px solid #eee}
+.logo{font-size:13px;font-weight:900;line-height:1.1}
+.logo span{font-size:10px;font-weight:400;color:#666}
+.top-green{background:#00C853;color:#fff;border:none;padding:16px 26px;border-radius:999px;font-weight:900;font-size:17px;cursor:pointer;white-space:nowrap;box-shadow:0 8px 20px rgba(0,200,83,.35)}
+.top-green:hover{transform:scale(1.03)}
+.wrap{max-width:1100px;margin:0 auto;padding:110px 16px 30px}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.hero-text{flex:1;min-width:280px}
+.hero-img{flex:1;min-width:280px}
+.hero-img img{width:100%;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,.15);object-fit:cover;aspect-ratio:4/3}
+h1{font-size:clamp(48px,10vw,96px);line-height:.9;font-weight:900;letter-spacing:-2px}
+h1 span{color:#9CA3AF}
+.hero-sub{font-size:18px;line-height:1.6;color:#444;margin-top:18px;max-width:560px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn-green{background:#00C853;color:#fff;border:none;padding:16px 28px;border-radius:999px;font-weight:900;font-size:15px;cursor:pointer}
+.btn-white{background:#fff;border:2px solid #111;padding:14px 26px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer}
+.section{padding:50px 16px}
+.inner{max-width:1100px;margin:0 auto}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
+.card{background:#fff;border:1px solid #eee;border-radius:18px;padding:20px}
+.card img{width:100%;border-radius:14px;margin-top:12px}
+.card h3{font-size:18px}
+.card p{font-size:14px;color:#555;line-height:1.5;margin-top:8px}
+.dark{background:#0B2E1A;color:#fff}
+.dark p{color:#ddd}
+.black-sec{background:#111;color:#fff}
+.black-sec p{color:#ddd}
+.beige{background:#EFE9DC}
+.cta{background:#000;color:#fff;text-align:center;padding:70px 16px}
+.cta h2{font-size:clamp(38px,8vw,72px);line-height:.95}
+#floatBtn{position:fixed;left:-190px;top:50%;transform:translateY(-50%);background:#111;color:#fff;border:none;padding:12px 16px;border-radius:0 14px 14px 0;font-weight:700;font-size:13px;z-index:60;cursor:pointer;white-space:nowrap;box-shadow:0 10px 25px rgba(0,0,0,.25);transition:left .8s cubic-bezier(.22,1,.36,1)}
+#floatBtn.show{left:0}
+.footer{padding:18px;text-align:center;font-size:12px;color:#888}
+@media(max-width:640px){.hero{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="logo">TRUSTSOCIAL<br><span>PROVE YOU ARE REAL</span></div>
+<button class="top-green" onclick="location.href='signup.html'">GET STARTED →</button>
+</nav>
+
+<button id="floatBtn" onclick="location.href='signup.html'">→ GET STARTED</button>
+
+<div class="wrap">
+<div class="hero">
+<div class="hero-text">
+<h1 id="heroTitle">PROVE YOU<br><span>ARE REAL</span></h1>
+<p class="hero-sub">The internet is full of fake accounts, scammers and bots. TrustSocial is your digital ID — one verified profile that proves you are a real human, with a real name and real social accounts.</p>
+<p class="hero-sub" style="color:#666">Verify once. Get your Trusted Link. Use it anywhere — on your website, CV, WhatsApp bio, Instagram bio, freelance profile, or any platform that wants to know you are real.</p>
+<div class="btn-row">
+<button class="btn-green" onclick="location.href='signup.html'">Get Started →</button>
+<a href="#how"><button class="btn-white">How It Works ↓</button></a>
+</div>
+</div>
+<div class="hero-img">
+<img id="heroImg" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1000&q=80" alt="Real people">
+</div>
+</div>
+</div>
+
+<div class="section dark" id="what">
+<div class="inner">
+<p style="font-size:11px;letter-spacing:2px;color:#7CFC9A">00 / WHAT IS TRUSTSOCIAL?</p>
+<h2 style="font-size:clamp(28px,5vw,44px);margin:12px 0;line-height:1.1" class="reveal">Your Digital ID For The Whole Internet.</h2>
+<p class="reveal" style="max-width:700px;line-height:1.6">TrustSocial is not another social media app. It is a verification layer for the internet. You verify once with us — we check you are human, your name is real, and you add your social links in one place. Then we give you one Trusted Link that proves it everywhere.</p>
+<div class="card-grid">
+<div class="card reveal" style="background:#fff;color:#111"><h3>✓ One Verified Profile</h3><p>One link that shows you are real, with all your socials in one place.</p><img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800"></div>
+<div class="card reveal" style="background:#fff;color:#111"><h3>✓ Stop Scam Fear</h3><p>Clients check your link and trust you in 5 seconds.</p><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800"></div>
+<div class="card reveal" style="background:#fff;color:#111"><h3>✓ Use Anywhere</h3><p>CV, WhatsApp, Instagram, Jiji, Upwork — one link everywhere.</p><img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800"></div>
+</div>
+</div>
+</div>
+
+<div class="section beige" id="how">
+<div class="inner">
+<p style="font-size:11px;letter-spacing:2px">01 / HOW TO REGISTER</p>
+<h2 style="font-size:clamp(28px,5vw,44px);margin:12px 0" class="reveal">Register In 4 Easy Steps.</h2>
+<div class="card-grid">
+<div class="card reveal"><h3>Step 1 — Create Account</h3><p>Enter your Full Name, Email and Password.</p></div>
+<div class="card reveal"><h3>Step 2 — Prove You Are Human</h3><p>Complete Captcha + Live Selfie.</p></div>
+<div class="card reveal"><h3>Step 3 — Add Your Socials</h3><p>Add Instagram, X, TikTok, LinkedIn one by one. We arrange them in one place.</p></div>
+<div class="card reveal"><h3>Step 4 — Get Link Page</h3><p>See your First Link on top and Stronger Link below. One-Time Payment $5 for all your links.</p></div>
+</div>
+<button class="btn-green reveal" style="margin-top:22px" onclick="location.href='signup.html'">→ Get Started Now</button>
+</div>
+</div>
+
+<div class="section black-sec">
+<div class="inner">
+<p style="font-size:11px;letter-spacing:2px;color:#aaa">02 / WHY PEOPLE LOVE TRUSTSOCIAL</p>
+<h2 style="font-size:clamp(28px,5vw,44px);margin:12px 0" class="reveal">Why Everyone Will Want It.</h2>
+<p class="reveal">✓ <b>No More Scam Fear</b> — Clients know you are real in 5 seconds.</p>
+<p class="reveal">✓ <b>Get Paid Faster</b> — Freelancers with Trusted Link get hired faster.</p>
+<p class="reveal">✓ <b>One Link, Everywhere</b> — CV, WhatsApp, Instagram, Jiji, Upwork.</p>
+<p class="reveal">✓ <b>Safe & Private</b> — We never show your password or email in your link.</p>
+</div>
+</div>
+
+<div class="cta">
+<h2 class="reveal">GET VERIFIED.<br><span style="color:#888">BE TRUSTED.</span></h2>
+<p style="color:#aaa;margin-top:14px">One link. One identity. Trusted everywhere.</p>
+<button class="btn-green reveal" style="margin-top:20px;padding:17px 38px;font-size:16px" onclick="location.href='signup.html'">Get Started →</button>
+</div>
+
+<div class="footer">© 2026 TrustSocial — Prove You Are Real</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+// HERO GSAP - same like professional site
+gsap.from("#heroTitle", {y:60, opacity:0, duration:1, ease:"power3.out"});
+gsap.from(".hero-sub", {y:30, opacity:0, duration:0.9, delay:0.2, stagger:0.15, ease:"power3.out"});
+gsap.from("#heroImg", {scale:0.95, opacity:0, duration:1, delay:0.3, ease:"power3.out"});
+gsap.from(".btn-row", {y:20, opacity:0, duration:0.8, delay:0.5});
+// SCROLL TRIGGER - cards fade up on scroll
+document.querySelectorAll(".reveal").forEach(el=>{
+  gsap.from(el, {y:40, opacity:0, duration:0.8, ease:"power3.out",
+    scrollTrigger:{trigger:el, start:"top 85%"}});
+});
+// SMALL BLACK BUTTON - slide in / out smoothly every 5 sec
+const fb=document.getElementById('floatBtn'); let shown=false;
+setInterval(()=>{ shown=!shown; fb.classList.toggle('show', shown); },5000);
+</script>
+</body>
+</html>
