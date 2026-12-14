@@ -18,8 +18,10 @@ input:focus,select:focus{border-color:#00C853}
 .card{border:1px solid #ddd;border-radius:14px;padding:14px;margin-top:12px}
 .card-green{border:2px solid #00C853;background:#F0FFF4;border-radius:14px;padding:14px;margin-top:12px}
 .card-small{border:1px solid #ddd;background:#F8F8F8;border-radius:14px;padding:12px;margin-top:12px}
+.card-done{border:2px solid #00C853;background:#F0FFF4}
 .hidden{display:none}
 #msg{margin-top:10px;font-size:14px;text-align:center}
+#selfiePreview{width:100%;border-radius:12px;margin-top:10px;display:none}
 </style>
 </head>
 <body>
@@ -36,16 +38,19 @@ input:focus,select:focus{border-color:#00C853}
 </div>
 
 <div id="s2" class="hidden">
-<div class="card" style="text-align:center">☑ I am not a robot — Captcha</div>
-<div class="card" style="text-align:center">📸 Take Live Selfie</div>
+<!-- FIXED: Real Captcha -->
+<div class="card" id="captchaCard"><b>☑ I am not a robot — Captcha</b><p id="captchaQ" style="font-size:18px;font-weight:900;color:#111">Loading...</p><input id="captchaAns" placeholder="Type answer here" inputmode="numeric"><button class="btn-black" style="padding:10px;margin-top:10px" onclick="checkCaptcha()">Verify Captcha</button><p id="captchaMsg" style="font-size:13px"></p></div>
+<!-- FIXED: Real Selfie -->
+<div class="card" id="selfieCard"><b>📸 Take Live Selfie</b><p style="font-size:13px">Tap below to open camera. Face must be clear.</p><input type="file" id="selfieInput" accept="image/*" capture="user" style="display:none" onchange="onSelfie(event)"><button class="btn-black" style="padding:10px;margin-top:10px" onclick="document.getElementById('selfieInput').click()">📸 Open Camera & Take Selfie</button><img id="selfiePreview"><p id="selfieMsg" style="font-size:13px"></p></div>
 <button class="btn-black" onclick="goStep3()">Continue →</button>
+<p style="font-size:12px;text-align:center">You must verify Captcha + Take Selfie to continue</p>
 </div>
 
 <div id="s3" class="hidden">
 <select id="socialType"><option>Instagram</option><option>X (Twitter)</option><option>TikTok</option><option>LinkedIn</option><option>Facebook</option></select>
 <input id="socialLink" placeholder="Your username / profile link">
 <button class="btn-black" onclick="goStep4()">Continue →</button>
-<p style="text-align:center;font-size:12px">You can add more socials inside your dashboard</p>
+<p style="text-align:center;font-size:12px">You must add at least 1 social to continue</p>
 </div>
 
 <div id="s4" class="hidden">
@@ -58,12 +63,12 @@ input:focus,select:focus{border-color:#00C853}
 </div>
 
 <div id="gotFirst" class="hidden">
-<div class="card-green"><b>✓ Your First Link</b><p style="font-weight:900;margin-top:6px;color:#111">trustsocial.com/u/your-name</p><p>Copy and use it anywhere.</p><button class="btn-black" onclick="copyText('trustsocial.com/u/your-name')">Copy Link</button></div>
+<div class="card-green"><b>✓ Your First Link</b><p id="firstLinkText" style="font-weight:900;margin-top:6px;color:#111">trustsocial.com/u/your-name</p><p>Copy and use it anywhere.</p><button class="btn-black" onclick="copyText(window.myPublicLink)">Copy Link</button></div>
 <div class="card-small"><b style="font-size:13px">Optional — Get Stronger Link</b><p style="font-size:12px">In case you want a stronger link later.</p><select id="idType2"><option>Country ID</option><option>Driving License</option><option>International Passport</option></select><button class="btn-white" onclick="getLink('stronger')">Get Stronger Link</button></div>
 </div>
 
 <div id="gotStronger" class="hidden">
-<div class="card-green"><b>✓ Your Stronger Link</b><p style="font-weight:900;margin-top:6px;color:#111">trustsocial.com/u/your-name/strong</p><p>Verified. Copy and use it anywhere.</p><button class="btn-black" onclick="copyText('trustsocial.com/u/your-name/strong')">Copy Link</button></div>
+<div class="card-green"><b>✓ Your Stronger Link</b><p id="strongLinkText" style="font-weight:900;margin-top:6px;color:#111">trustsocial.com/u/your-name/strong</p><p>Verified. Copy and use it anywhere.</p><button class="btn-black" onclick="copyText(window.myPublicLink + '/strong')">Copy Link</button></div>
 <div class="card-small"><b style="font-size:13px">Optional — Get First Link</b><p style="font-size:12px">In case you want the first link too.</p><button class="btn-white" onclick="getLink('first')">Get First Link</button></div>
 </div>
 
@@ -80,12 +85,16 @@ const SUPABASE_URL = "https://frizzrogvabprbwlibgc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_aFrClDOKwq-60eHJ7tPZnQ_slIFd5Vr";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let step=1;
+let captchaA=0, captchaB=0, captchaDone=false, selfieDone=false;
+function newCaptcha(){ captchaA=Math.floor(Math.random()*8)+2; captchaB=Math.floor(Math.random()*8)+1; document.getElementById('captchaQ').innerText = captchaA+" + "+captchaB+" = ?"; document.getElementById('captchaAns').value=""; }
+newCaptcha();
 function showStep(n){ step=n; document.getElementById('stepNum').innerText=n; document.getElementById('stepCount').innerText=n+"/4";
   ['s1','s2','s3','s4'].forEach(id=>document.getElementById(id).classList.add('hidden'));
   document.getElementById('s'+n).classList.remove('hidden');
   document.getElementById('stepTitle').innerText = n==1?"Create Your Account":n==2?"Prove You Are Human":n==3?"Add Your First Social":"Get Your Link Page";
 }
 function goBack(){ if(step>1) showStep(step-1); }
+// STEP 1 - SUPABASE + UNIQUE LINK
 async function goStep2(){
   const full_name=document.getElementById('fullName').value.trim();
   const email=document.getElementById('email').value.trim();
@@ -93,19 +102,66 @@ async function goStep2(){
   const msg=document.getElementById('msg');
   if(!full_name||!email||!password){msg.style.color="red";msg.innerText="Please fill all fields";return}
   msg.innerText="Creating account...";
+  // UNIQUE LINK: name + number
+  const cleanName = full_name.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const randomNum = Math.floor(1000 + Math.random()*9000);
+  const username = cleanName + "-" + randomNum;
+  const public_link = "trustsocial.com/u/" + username;
+  window.myPublicLink = public_link;
+  window.myUsername = username;
   const {data,error}=await supabaseClient.auth.signUp({email,password});
   if(error){msg.style.color="red";msg.innerText=error.message;return}
-  if(data.user){ await supabaseClient.from('profiles').insert({id:data.user.id,full_name,email}); }
+  if(data.user){ 
+    const {error: pErr} = await supabaseClient.from('profiles').insert({id:data.user.id,full_name,email,username,link_code:String(randomNum),public_link});
+    if(pErr){ msg.style.color="red"; msg.innerText="Profile save failed: "+pErr.message; return; }
+  }
   msg.innerText=""; showStep(2);
 }
-function goStep3(){ showStep(3); }
-function goStep4(){ showStep(4); }
+function checkCaptcha(){
+  const ans=parseInt(document.getElementById('captchaAns').value);
+  const m=document.getElementById('captchaMsg');
+  if(ans===captchaA+captchaB){ captchaDone=true; m.style.color="green"; m.innerText="✅ Captcha Passed"; document.getElementById('captchaCard').classList.add('card-done'); }
+  else{ captchaDone=false; m.style.color="red"; m.innerText="❌ Wrong answer, try again"; newCaptcha(); }
+}
+function onSelfie(e){
+  const file=e.target.files[0]; if(!file) return;
+  const url=URL.createObjectURL(file);
+  const img=document.getElementById('selfiePreview'); img.src=url; img.style.display="block";
+  selfieDone=true; document.getElementById('selfieMsg').style.color="green"; document.getElementById('selfieMsg').innerText="✅ Selfie Done";
+  document.getElementById('selfieCard').classList.add('card-done');
+}
+// STEP 2 - SUPABASE verifications + BLOCK if not done
+async function goStep3(){
+  const msg=document.getElementById('msg');
+  if(!captchaDone){ msg.style.color="red"; msg.innerText="Please verify Captcha first"; return; }
+  if(!selfieDone){ msg.style.color="red"; msg.innerText="Please take Live Selfie first"; return; }
+  msg.innerText="Saving verification...";
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if(user){ await supabaseClient.from('verifications').insert({ user_id: user.id, captcha_passed: true, selfie_taken_at: new Date().toISOString(), status: "done" }); }
+  msg.innerText=""; showStep(3);
+}
+// STEP 3 - SUPABASE social_links + BLOCK if empty
+async function goStep4(){
+  const link=document.getElementById('socialLink').value.trim();
+  const platform=document.getElementById('socialType').value;
+  const msg=document.getElementById('msg');
+  if(!link){ msg.style.color="red"; msg.innerText="Please add your social link first"; return; }
+  msg.innerText="Saving social...";
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if(user){ await supabaseClient.from('social_links').insert({ user_id: user.id, platform: platform, link: link }); }
+  msg.innerText=""; showStep(4);
+}
+// STEP 4 - Show THEIR OWN unique link
 function getLink(type){
   document.getElementById('beforePay').classList.add('hidden');
+  const myLink = window.myPublicLink || "trustsocial.com/u/your-name";
+  document.getElementById('firstLinkText').innerText = myLink;
+  document.getElementById('strongLinkText').innerText = myLink + "/strong";
   if(type=='first'){ document.getElementById('gotFirst').classList.remove('hidden'); document.getElementById('gotStronger').classList.add('hidden'); }
   else{ document.getElementById('gotStronger').classList.remove('hidden'); document.getElementById('gotFirst').classList.add('hidden'); }
+  document.getElementById('msg').innerText="";
 }
-function copyText(t){ navigator.clipboard.writeText(t); document.getElementById('msg').innerText="Copied!"; }
+function copyText(t){ navigator.clipboard.writeText(t); const m=document.getElementById('msg'); m.style.color="green"; m.innerText="Copied!"; }
 </script>
 </body>
-</html>
+                                                                                                                                    </html>
