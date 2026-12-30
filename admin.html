@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrustSocial Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:#FBF8F1;padding:16px;color:#111}
+.box{background:#fff;max-width:520px;margin:16px auto;padding:24px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+h1{font-size:26px;font-weight:900}
+h2{font-size:19px;margin:22px 0 6px}
+p{font-size:14px;color:#666;margin-top:8px;line-height:1.5;word-break:break-all}
+input{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin-top:12px}
+.btn-green{background:#00C853;color:#fff;border:none;padding:13px;width:100%;border-radius:999px;font-weight:900;font-size:15px;margin-top:12px;cursor:pointer}
+.btn-black{background:#111;color:#fff;border:none;padding:11px;border-radius:999px;font-weight:900;font-size:14px;cursor:pointer;flex:1}
+.btn-red{background:#fff;color:#D32F2F;border:2px solid #D32F2F;padding:9px;border-radius:999px;font-weight:900;font-size:14px;cursor:pointer;flex:1}
+.btn-white{background:#fff;border:1px solid #111;padding:11px;width:100%;border-radius:999px;font-weight:700;font-size:13px;margin-top:10px;cursor:pointer}
+.card{border:1px solid #ddd;border-radius:16px;padding:16px;margin-top:14px;background:#fff}
+.card img{width:100%;border-radius:12px;margin-top:12px}
+.tag{display:inline-block;background:#FFF4E5;color:#7A4A00;font-size:11px;font-weight:900;padding:4px 9px;border-radius:999px}
+.row{display:flex;gap:10px;margin-top:14px}
+.hidden{display:none}
+#msg{margin-top:12px;font-size:14px;text-align:center}
+.code{background:#111;color:#fff;border-radius:10px;padding:10px;font-size:13px;word-break:break-all;margin-top:8px}
+.chatmsg{background:#f1f5f9;border-radius:12px;padding:10px;margin-top:8px;font-size:15px;color:#111}
+</style>
+</head>
+<body>
+<div class="box">
+<p style="font-size:11px;letter-spacing:2px">TRUSTSOCIAL • ADMIN</p>
+<h1>Admin Dashboard</h1>
+
+<div id="loginBox">
+<p>Login with admin email only.</p>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button class="btn-green" onclick="adminLogin()">Login →</button>
+</div>
+
+<div id="dash" class="hidden">
+<p id="adminEmail"></p>
+<button class="btn-white" onclick="loadAll()">↻ Refresh</button>
+
+<h2>💬 Messages</h2>
+<p>Messages from Send Us A Message on home page. Reply here, user sees it there.</p>
+<div id="chatsList"><p>Loading...</p></div>
+
+<h2>💰 Pending Payments</h2>
+<p>Check crypto wallet / Razer code first, then approve.</p>
+<div id="paymentsList"><p>Loading...</p></div>
+
+<h2>🪪 Pending ID Verification</h2>
+<p>Check ID photo, then approve Stronger Link.</p>
+<div id="idsList"><p>Loading...</p></div>
+
+<button class="btn-white" onclick="adminLogout()">Logout</button>
+</div>
+
+<p id="msg"></p>
+</div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SUPABASE_URL="https://frizzrogvabprbwlibgc.supabase.co";
+var SUPABASE_KEY="sb_publishable_aFrClDOKwq-60eHJ7tPZnQ_slIFd5Vr";
+var supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+var ADMIN_EMAIL="purestories0@gmail.com";
+var profilesMap={};
+
+function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function setMsg(t,color){var m=document.getElementById('msg');m.style.color=color||"#111";m.innerText=t;}
+
+async function adminLogin(){
+ var email=document.getElementById('email').value.trim().toLowerCase();
+ var password=document.getElementById('password').value;
+ if(email!==ADMIN_EMAIL){setMsg("This email is not admin.","red");return;}
+ setMsg("Logging in...");
+ var res=await supabaseClient.auth.signInWithPassword({email:email,password:password});
+ if(res.error){setMsg(res.error.message,"red");return;}
+ showDash(res.data.user);
+}
+async function adminLogout(){await supabaseClient.auth.signOut();location.reload();}
+function showDash(user){
+ document.getElementById('loginBox').classList.add('hidden');
+ document.getElementById('dash').classList.remove('hidden');
+ document.getElementById('adminEmail').innerText="Logged in: "+user.email;
+ setMsg("");
+ loadAll();
+}
+async function checkSession(){
+ var res=await supabaseClient.auth.getUser();
+ var user=res.data.user;
+ if(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL){showDash(user);}
+}
+checkSession();
+
+async function loadProfiles(){
+ var res=await supabaseClient.from('profiles').select('*');
+ profilesMap={};
+ if(res.data){res.data.forEach(function(p){profilesMap[p.id]=p;});}
+}
+function profileText(userId){
+ var p=profilesMap[userId];
+ if(!p)return "<p>User ID: "+esc(userId)+"</p>";
+ return "<p><b>"+esc(p.full_name)+"</b></p><p>"+esc(p.email)+"</p><p>@"+esc(p.username)+"</p>";
+}
+
+async function loadAll(){
+ setMsg("Loading...");
+ await loadProfiles();
+ await loadMessages();
+ await loadPayments();
+ await loadIds();
+ setMsg("");
+}
+
+async function loadMessages(){
+ var box=document.getElementById('chatsList');
+ var res=await supabaseClient.from('ts_chats').select('*').order('created_at',{ascending:false});
+ if(res.error){box.innerHTML="<p>"+esc(res.error.message)+"</p>";return;}
+ if(!res.data||res.data.length===0){box.innerHTML="<p>No messages yet 🎉</p>";return;}
+ box.innerHTML="";
+ for(var i=0;i<res.data.length;i++){
+  var chat=res.data[i];
+  var mres=await supabaseClient.from('ts_chat_messages').select('*').eq('chat_id',chat.id).order('created_at',{ascending:true});
+  var msgs=mres.data||[];
+  if(msgs.length===0)continue;
+  var div=document.createElement('div');div.className='card';
+  var html='<span class="tag">MESSAGE</span><p>'+esc(chat.created_at)+'</p>';
+  msgs.forEach(function(m){
+   html+='<div class="chatmsg"><b>'+(m.sender==='admin'?'You (Admin)':'User')+':</b> '+esc(m.message)+'</div>';
+  });
+  div.innerHTML=html;
+  var input=document.createElement('input');input.placeholder='Type reply...';
+  var btn=document.createElement('button');btn.className='btn-green';btn.innerText='Send Reply';
+  btn.onclick=(function(chatId,inp){return function(){replyChat(chatId,inp);};})(chat.id,input);
+  div.appendChild(input);div.appendChild(btn);
+  box.appendChild(div);
+ }
+ if(box.innerHTML===""){box.innerHTML="<p>No messages yet 🎉</p>";}
+}
+async function replyChat(chatId,input){
+ var text=input.value.trim();
+ if(!text){alert("Type reply first");return;}
+ var res=await supabaseClient.from('ts_chat_messages').insert({chat_id:chatId,sender:'admin',message:text});
+ if(res.error){setMsg("FAILED: "+res.error.message,"red");return;}
+ setMsg("✅ Reply sent. User will see it on home page chat.","green");
+ loadAll();
+}
+
+async function loadPayments(){
+ var box=document.getElementById('paymentsList');
+ var res=await supabaseClient.from('payments').select('*').eq('status','pending').order('created_at',{ascending:false});
+ if(res.error){box.innerHTML="<p>"+esc(res.error.message)+"</p>";return;}
+ if(!res.data||res.data.length===0){box.innerHTML="<p>No pending payments 🎉</p>";return;}
+ box.innerHTML="";
+ res.data.forEach(function(pay){
+  var div=document.createElement('div');div.className='card';
+  var html='<span class="tag">PENDING PAYMENT</span>';
+  html+=profileText(pay.user_id);
+  html+="<p>Method: <b>"+esc(pay.method||pay.provider)+"</b> • Link: <b>"+esc(pay.link_type)+"</b> • $"+esc(pay.amount)+"</p>";
+  html+="<p>"+esc(pay.created_at)+"</p>";
+  if(pay.tx_id){html+="<p>Payment ID / TxID:</p><div class='code'>"+esc(pay.tx_id)+"</div>";}
+  if(pay.gift_code){html+="<p>Razer Gold Code:</p><div class='code'>"+esc(pay.gift_code)+"</div>";}
+  if(pay.proof_url){html+="<a href='"+esc(pay.proof_url)+"' target='_blank'><img src='"+esc(pay.proof_url)+"'></a>";}
+  div.innerHTML=html;
+  var row=document.createElement('div');row.className='row';
+  var approveBtn=document.createElement('button');approveBtn.className='btn-black';approveBtn.innerText='✅ Approve Payment';
+  approveBtn.onclick=function(){approvePayment(pay);};
+  var rejectBtn=document.createElement('button');rejectBtn.className='btn-red';rejectBtn.innerText='✕ Reject';
+  rejectBtn.onclick=function(){rejectPayment(pay);};
+  row.appendChild(approveBtn);row.appendChild(rejectBtn);
+  div.appendChild(row);
+  box.appendChild(div);
+ });
+}
+async function approvePayment(pay){
+ if(!confirm("Approve this payment? User link will become active."))return;
+ setMsg("Approving payment...");
+ var res=await supabaseClient.from('payments').update({status:'approved'}).eq('id',pay.id);
+ if(res.error){setMsg("FAILED: "+res.error.message,"red");return;}
+ var p=profilesMap[pay.user_id];
+ var link=p?("https://trustsocial.purestories0.workers.dev/profile.html?u="+p.username):null;
+ var upRes=await supabaseClient.from('profiles').update({is_verified:true,public_link:link}).eq('id',pay.user_id);
+ if(upRes.error){setMsg("Payment approved, but profile update failed: "+upRes.error.message,"red");return;}
+ setMsg("✅ Payment approved. User link is active.","green");
+ loadAll();
+}
+async function rejectPayment(pay){
+ if(!confirm("Reject this payment?"))return;
+ var res=await supabaseClient.from('payments').update({status:'rejected'}).eq('id',pay.id);
+ if(res.error){setMsg("FAILED: "+res.error.message,"red");return;}
+ setMsg("Payment rejected.","red");
+ loadAll();
+}
+
+async function loadIds(){
+ var box=document.getElementById('idsList');
+ var res=await supabaseClient.from('id_verifications').select('*').eq('status','pending').order('created_at',{ascending:false});
+ if(res.error){box.innerHTML="<p>"+esc(res.error.message)+"</p>";return;}
+ if(!res.data||res.data.length===0){box.innerHTML="<p>No pending ID verification 🎉</p>";return;}
+ box.innerHTML="";
+ res.data.forEach(function(item){
+  var div=document.createElement('div');div.className='card';
+  var html='<span class="tag">PENDING ID</span>';
+  html+=profileText(item.user_id);
+  html+="<p>ID Type: <b>"+esc(item.id_type)+"</b></p>";
+  html+="<p>"+esc(item.created_at)+"</p>";
+  if(item.id_front_url){html+="<a href='"+esc(item.id_front_url)+"' target='_blank'><img src='"+esc(item.id_front_url)+"'></a>";}
+  div.innerHTML=html;
+  var row=document.createElement('div');row.className='row';
+  var approveBtn=document.createElement('button');approveBtn.className='btn-black';approveBtn.innerText='✅ Approve ID';
+  approveBtn.onclick=function(){approveId(item);};
+  var rejectBtn=document.createElement('button');rejectBtn.className='btn-red';rejectBtn.innerText='✕ Reject';
+  rejectBtn.onclick=function(){rejectId(item);};
+  row.appendChild(approveBtn);row.appendChild(rejectBtn);
+  div.appendChild(row);
+  box.appendChild(div);
+ });
+}
+async function approveId(item){
+ if(!confirm("Approve this ID? Stronger Link will become ready."))return;
+ setMsg("Approving ID...");
+ var res=await supabaseClient.from('id_verifications').update({status:'approved'}).eq('id',item.id);
+ if(res.error){setMsg("FAILED: "+res.error.message,"red");return;}
+ setMsg("✅ ID approved. Stronger Link is ready.","green");
+ loadAll();
+}
+async function rejectId(item){
+ if(!confirm("Reject this ID?"))return;
+ var res=await supabaseClient.from('id_verifications').update({status:'rejected'}).eq('id',item.id);
+ if(res.error){setMsg("FAILED: "+res.error.message,"red");return;}
+ setMsg("ID rejected.","red");
+ loadAll();
+}
+</script>
+</body>
+</html>
